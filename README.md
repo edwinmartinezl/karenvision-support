@@ -76,6 +76,10 @@ La guía completa para personas y agentes está en [SKILL.md](.claude/skills/sop
 | `.claude/skills/` | Skill para operar y reconstruir el proyecto con un agente |
 | `skill/` | Skill empaquetado con el código |
 
+## Licencia
+
+[MIT](LICENSE). RustDesk es un proyecto independiente con [licencia propia](https://github.com/rustdesk/rustdesk/blob/master/LICENCE) (AGPL-3.0).
+
 ## Seguridad y uso responsable
 
 > [!WARNING]
