@@ -1,0 +1,8 @@
+node_modules/
+# claves e historial de equipos: nunca subir a GitHub
+data/
+# paquete generado: contiene el secreto del servidor
+dist/
+*.exe
+# bitacoras: datos de los equipos atendidos
+bitacora/

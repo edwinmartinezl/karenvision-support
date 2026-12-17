@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KarenVision Support</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23c887f5' stroke-width='2'%3E%3Cpath d='M2 16s5-9 14-9 14 9 14 9-5 9-14 9S2 16 2 16z'/%3E%3Ccircle cx='16' cy='16' r='5'/%3E%3C/svg%3E">
+<style>
+  :root { --fondo:#141a27; --caja:#1d2534; --borde:#2f3b55; --texto:#eef1f7; --suave:#a3adc2; --acento:#b04df0; --lila:#c887f5; }
+  * { box-sizing:border-box; margin:0; }
+  body { font:14px "Segoe UI",system-ui,sans-serif; background:var(--fondo); color:var(--texto);
+         display:grid; grid-template-columns:210px 1fr 460px; height:100vh; }
+  aside, main, section { overflow:auto; padding:18px; }
+  aside { border-right:1px solid var(--borde); }
+  section { border-left:1px solid var(--borde); background:var(--caja); }
+  h1 { font-size:17px; margin-bottom:18px; }
+  h2 { font-size:18px; }
+  h3 { font-size:12px; text-transform:uppercase; color:var(--suave); margin:20px 0 8px; }
+  button, input, select { font:inherit; color:inherit; background:var(--caja); border:1px solid var(--borde);
+                          border-radius:8px; padding:8px 12px; }
+  button { cursor:pointer; }
+  button:hover { border-color:var(--acento); }
+  button:disabled { opacity:.45; cursor:default; border-color:var(--borde); }
+  .primario { background:var(--acento); border-color:var(--acento); color:#fff; }
+  .depto { display:flex; justify-content:space-between; width:100%; border:0; background:none; margin-bottom:2px; }
+  .depto.activo { background:var(--caja); color:var(--lila); }
+  h1 { display:flex; align-items:center; gap:8px; } h1 svg { width:26px; height:26px; flex:none; } h1 b { color:var(--lila); }
+  .resumen { display:flex; gap:12px; margin-bottom:16px; }
+  .cifra { flex:1; background:var(--caja); border:1px solid var(--borde); border-radius:10px; padding:12px 16px; }
+  .cifra b { display:block; font-size:24px; }
+  .cifra span, .suave { color:var(--suave); }
+  #buscar { width:100%; margin-bottom:14px; }
+  .rejilla { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+  .tarjeta { background:var(--caja); border:1px solid var(--borde); border-radius:10px; padding:14px; text-align:left; }
+  .tarjeta.activo { border-color:var(--acento); }
+  .tarjeta b { display:block; margin-bottom:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .fila { display:flex; gap:8px; margin-top:10px; }
+  .fila > input, section select { flex:1; width:100%; }
+  .evento { border-left:2px solid var(--borde); padding:0 0 12px 12px; overflow-wrap:anywhere; }
+  .evento small { display:block; color:var(--suave); }
+  .chat textarea { width:100%; resize:vertical; font:inherit; color:inherit; background:var(--fondo); border:1px solid var(--borde); border-radius:8px; padding:8px; }
+  .mensajes { height:340px; overflow:auto; display:flex; flex-direction:column; gap:8px; margin:10px 0; padding:10px; background:var(--fondo); border-radius:10px; }
+  .burbuja { max-width:90%; padding:8px 12px; border-radius:10px; background:var(--borde); white-space:pre-wrap; overflow-wrap:anywhere; }
+  .burbuja small { display:block; color:var(--suave); font-size:11px; }
+  .burbuja img, .burbuja audio { max-width:100%; display:block; margin-top:4px; }
+  .burbuja a { color:var(--acento); }
+  .mio { align-self:flex-end; background:#2c2142; }
+  .sistema { align-self:center; color:var(--suave); }
+</style>
+</head>
+<body>
+<aside>
+  <h1><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 16s5-9 14-9 14 9 14 9-5 9-14 9S2 16 2 16z"/><circle cx="16" cy="16" r="5" stroke="#c887f5"/><circle cx="16" cy="16" r="1.6" fill="#c887f5" stroke="none"/></svg><span>Karen<b>Vision</b> Support</span></h1>
+  <h3>Departamentos</h3>
+  <div id="deptos"></div>
+  <div class="fila"><button id="nuevoDepto">+ Departamento</button></div>
+  <div class="fila"><button id="agregar" class="primario">+ Agregar equipo</button></div>
+  <div class="fila"><button id="importar">Importar de RustDesk</button></div>
+</aside>
+<main>
+  <div class="resumen" id="resumen"></div>
+  <input id="buscar" placeholder="Buscar por nombre, usuario o ID">
+  <div class="rejilla" id="equipos"></div>
+</main>
+<section id="ficha"></section>
+
+<script src="/chat-ui.js"></script>
+<script>
+let db, filtro = null, elegido = null;
+const $ = (s) => document.querySelector(s);
+
+// Crea elementos usando textContent: los nombres de equipos nunca se interpretan como HTML.
+function crear(etiqueta, props = {}, ...hijos) {
+  const el = Object.assign(document.createElement(etiqueta), props);
+  el.append(...hijos);
+  return el;
+}
+
+async function enviar(ruta, datos = {}) {
+  const r = await fetch(ruta, { method: 'POST', headers: { 'X-Panel': '1' }, body: JSON.stringify(datos) });
+  if (!r.ok) alert((await r.json()).error || 'No se pudo completar');
+  await cargar();
+}
+
+// Pide el PIN antes de tocar un equipo critico.
+function conPin(e, ruta, datos) {
+  if (e.critico) {
+    const pin = prompt(`${e.nombre} es un equipo crítico. Escribe el PIN`);
+    if (!pin) return;
+    datos.pin = pin;
+  }
+  return enviar(ruta, datos);
+}
+
+async function cargar() {
+  db = await (await fetch('/api/datos')).json();
+  pintar();
+}
+
+function pintar() {
+  const todos = Object.values(db.equipos).sort((a, b) => a.nombre.localeCompare(b.nombre));
+  const grupos = [[null, 'Todos'], ...db.departamentos.map((d) => [d, d]), ['', 'Sin asignar']];
+  const cuenta = (d) => todos.filter((e) => d === null || e.departamento === d).length;
+
+  $('#deptos').replaceChildren(...grupos.map(([valor, texto]) =>
+    crear('button', { className: 'depto' + (filtro === valor ? ' activo' : ''), onclick: () => { filtro = valor; pintar(); } },
+      crear('span', {}, texto), crear('span', { className: 'suave' }, String(cuenta(valor))))));
+
+  $('#resumen').replaceChildren(...[
+    [todos.length, 'Equipos'], [db.departamentos.length, 'Departamentos'], [cuenta(''), 'Sin asignar'],
+  ].map(([n, t]) => crear('div', { className: 'cifra' }, crear('b', {}, String(n)), crear('span', {}, t))));
+
+  const q = $('#buscar').value.toLowerCase();
+  const visibles = todos.filter((e) => (filtro === null || e.departamento === filtro)
+    && `${e.nombre} ${e.usuario} ${e.id}`.toLowerCase().includes(q));
+
+  $('#equipos').replaceChildren(...visibles.map((e) =>
+    crear('button', { className: 'tarjeta' + (elegido === e.id ? ' activo' : ''), onclick: () => { elegido = e.id; pintar(); } },
+      crear('b', {}, `${e.enLinea ? '🟢' : '⚪'} ${e.nombre}`),
+      crear('div', { className: 'suave' }, e.usuario || 'Usuario desconocido'),
+      crear('div', { className: 'suave' }, `${e.sistema || '?'} · ${e.id}`))));
+
+  pintarFicha(db.equipos[elegido]);
+}
+
+function pintarFicha(e) {
+  if (!e) return $('#ficha').replaceChildren(crear('p', { className: 'suave' }, 'Elige un equipo para ver su ficha.'));
+
+  const select = crear('select', { onchange: () => enviar('/api/equipo', { id: e.id, departamento: select.value }) },
+    crear('option', { value: '' }, 'Sin asignar'), ...db.departamentos.map((d) => crear('option', { value: d }, d)));
+  select.value = e.departamento;
+
+  const nota = crear('input', { placeholder: 'Escribe una nota y pulsa Enter' });
+  nota.onkeydown = (ev) => { if (ev.key === 'Enter' && nota.value.trim()) enviar('/api/equipo', { id: e.id, nota: nota.value.trim() }); };
+
+  const motor = crear('select', { onchange: () => enviar('/api/equipo', { id: e.id, motor: motor.value }) },
+    crear('option', { value: '' }, 'Sin agente (solo notas)'),
+    crear('option', { value: 'sonnet' }, 'Claude Sonnet'),
+    crear('option', { value: 'opus' }, 'Claude Opus'),
+    crear('option', { value: 'haiku' }, 'Claude Haiku'));
+  motor.value = e.motor || '';
+
+  $('#ficha').replaceChildren(
+    crear('h2', {}, `${e.critico ? '🔒 ' : ''}${e.nombre}`),
+    crear('p', { className: 'suave' }, `ID ${e.id} · ${e.usuario} · ${e.sistema}`),
+    crear('p', { className: 'suave' }, e.enLinea ? '🟢 En línea' : e.conector ? '⚪ Conector instalado, sin comprobar' : '⚪ Conector sin comprobar'),
+    crear('div', { className: 'fila' },
+      crear('button', { className: 'primario', onclick: () => conPin(e, '/api/conectar', { id: e.id }) }, 'Conectar'),
+      crear('button', { onclick: () => {
+        const comando = prompt(`PowerShell en ${e.nombre} (se ejecuta como SYSTEM)`);
+        if (comando) conPin(e, '/api/ejecutar', { id: e.id, comando });
+      } }, 'PowerShell')),
+    crear('h3', {}, 'Departamento'), crear('div', { className: 'fila' }, select),
+    crear('h3', {}, 'Agente del equipo'), crear('div', { className: 'fila' }, motor),
+    abrirChat(e),
+    crear('h3', {}, 'Historial'), crear('div', { className: 'fila' }, nota),
+    crear('div', { style: 'margin-top:14px' }, ...e.historial.map((h) =>
+      crear('div', { className: 'evento' }, crear('small', {}, new Date(h.fecha).toLocaleString('es')), h.texto))));
+}
+
+$('#buscar').oninput = pintar;
+$('#importar').onclick = () => enviar('/api/importar');
+$('#agregar').onclick = () => {
+  const codigo = prompt('Pega el código SOPORTE1 que muestra el conector');
+  if (codigo) enviar('/api/agregar', { codigo });
+};
+$('#nuevoDepto').onclick = () => {
+  const nombre = prompt('Nombre del departamento');
+  if (nombre) enviar('/api/departamento', { nombre });
+};
+cargar();
+// Actualiza el estado sin quitar el foco de lo que se esta escribiendo.
+setInterval(async () => {
+  const nuevo = await (await fetch('/api/datos')).json();
+  if (JSON.stringify(nuevo) === JSON.stringify(db)) return;
+  const foco = document.activeElement;
+  db = nuevo;
+  pintar();
+  if (foco?.tagName === 'TEXTAREA') foco.focus();
+}, 5000);
+</script>
+</body>
+</html>

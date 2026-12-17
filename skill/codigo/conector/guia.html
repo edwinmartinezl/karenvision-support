@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KarenVision Support - Cómo funciona</title>
+<style>
+  :root { --fondo:#141a27; --caja:#1d2534; --borde:#2f3b55; --texto:#eef1f7; --suave:#a3adc2; --acento:#b04df0; --lila:#c887f5; }
+  * { box-sizing:border-box; margin:0; }
+  body { font:16px/1.6 "Segoe UI",system-ui,sans-serif; background:var(--fondo); color:var(--texto); }
+  main, header { max-width:920px; margin:0 auto; padding:28px 24px; }
+  h1 { font-size:34px; line-height:1.2; } h1 b { color:var(--lila); font-weight:600; }
+  h2 { font-size:22px; margin:36px 0 14px; }
+  p, li, small { color:var(--suave); }
+  .flujo { display:flex; align-items:stretch; gap:10px; flex-wrap:wrap; }
+  .nodo, .caja { background:var(--caja); border:1px solid var(--borde); border-radius:12px; padding:16px; }
+  .nodo { flex:1; min-width:200px; text-align:center; }
+  .nodo b { display:block; } .nodo span { font-size:30px; }
+  .flecha { align-self:center; color:var(--lila); font-size:13px; text-align:center; }
+  .flecha i { display:block; font-style:normal; font-size:26px; }
+  .dos { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
+  ol { list-style:none; padding:0; counter-reset:paso; margin-top:10px; }
+  li { counter-increment:paso; position:relative; padding:0 0 12px 40px; }
+  li::before { content:counter(paso); position:absolute; left:0; top:0; width:26px; height:26px; border-radius:50%;
+               background:var(--acento); color:#fff; text-align:center; line-height:26px; font-size:13px; }
+  a.boton { display:inline-block; background:var(--acento); color:#fff; text-decoration:none; border-radius:8px; padding:11px 18px; margin:6px 8px 0 0; }
+  a.borde { background:none; border:1px solid var(--borde); }
+  code { font-family:Consolas,monospace; color:var(--lila); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Karen<b>Vision</b> Support</h1>
+  <p>Soporte a distancia: tu técnico, y su asistente de inteligencia artificial, pueden ayudarte sin importar dónde estés.</p>
+</header>
+<main>
+  <h2>El recorrido</h2>
+  <div class="flujo">
+    <div class="nodo"><span>🧑‍💻</span><b>Soporte</b><small>Panel web y asistente de IA</small></div>
+    <div class="flecha">conexión cifrada<i>⇄</i>de RustDesk</div>
+    <div class="nodo"><span>🖥️</span><b>Tu equipo</b><small>Con el conector instalado</small></div>
+  </div>
+  <p style="margin-top:12px">No hay que abrir puertos ni configurar el router. Funciona desde cualquier país, con el equipo encendido y con internet.</p>
+
+  <h2>Cómo se conecta</h2>
+  <div class="dos">
+    <div class="caja">
+      <b>Si vas a recibir soporte (Cliente)</b>
+      <ol>
+        <li>Abre el programa y acepta el permiso de administrador.</li>
+        <li>Deja seleccionado <b>Cliente</b> y pulsa <b>Conectar este equipo</b>.</li>
+        <li>Se prepara RustDesk y se instala el conector.</li>
+        <li>Copia el código <code>SOPORTE1:…</code> y entrégaselo a tu agente, o a tu técnico si no tienes agente.</li>
+      </ol>
+    </div>
+    <div class="caja">
+      <b>Si vas a dar soporte (Centro de soporte)</b>
+      <ol>
+        <li>Abre el programa y elige <b>Centro de soporte</b>.</li>
+        <li>Pulsa <b>Instalar centro de soporte</b>.</li>
+        <li>Se abre el panel en <code>http://127.0.0.1:8770</code>.</li>
+        <li>Pulsa <b>+ Agregar equipo</b> y pega el código del cliente.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h2>Lo que debes saber</h2>
+  <div class="caja">
+    <p>• El conector permite a soporte ejecutar órdenes con <b>control total</b> del equipo.</p>
+    <p>• La instalación <b>cambia la contraseña de RustDesk</b> de ese equipo.</p>
+    <p>• El código es como una llave: entrégalo solo a tu agente o a tu técnico.</p>
+    <p>• Cada orden queda registrada en el equipo y en la bitácora de soporte.</p>
+    <p>• Puedes quitarlo cuando quieras con <b>Desinstalar conector</b>.</p>
+    <p>• Por ahora solo funciona en Windows de 64 bits.</p>
+  </div>
+
+  <h2>Descargas</h2>
+  <div class="caja">
+    <p>Para tu asistente de IA y para quien quiera montar o mejorar el proyecto.</p>
+    <a class="boton" download="SKILL.md" href="data:text/markdown;base64,__SKILL__">Descargar el skill</a>
+    <a class="boton borde" download="KarenVisionSupport-proyecto.zip" href="data:application/zip;base64,__ZIP__">Proyecto completo (.zip)</a>
+    <a class="boton borde" href="https://karenvision.com">Probar KarenVision</a>
+  </div>
+</main>
+</body>
+</html>
